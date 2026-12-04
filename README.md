@@ -9,7 +9,7 @@ Reads `files/proxy.json` and `files/server.png` from the working directory
 from the folder that holds `files/`:
 
 ```bash
-docker run -d --name rprox --restart unless-stopped --network host -v "${PWD}/files:/files" ghcr.io/noamm-dev/rprox:latest
+docker run -d --name rprox --restart unless-stopped -p 25565:25565 -v "${PWD}/files:/files" ghcr.io/noamm-dev/rprox:latest
 ```
 
 ## Config
