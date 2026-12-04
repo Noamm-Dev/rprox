@@ -27,3 +27,9 @@ pub struct ProxyConfig {
     pub max_players: i32,
     pub whitelist: HashSet<String>,
 }
+
+impl ProxyConfig {
+    pub fn is_whitelisted(&self, username: &str) -> bool {
+        self.whitelist.is_empty() || self.whitelist.contains(username)
+    }
+}

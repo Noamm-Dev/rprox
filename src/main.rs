@@ -106,7 +106,7 @@ async fn handle_client(mut client: TcpStream) -> Result<()> {
         .and_then(|_| packet_utils::read_string_from(&mut input));
     let Some(username) = username else { return Ok(()) };
 
-    if !CONFIG.whitelist.contains(&username) {
+    if !CONFIG.is_whitelisted(&username) {
         client.write_all(&packet_utils::create_disconnect_packet("§cYou are not whitelisted!")).await?;
         return Ok(());
     }
