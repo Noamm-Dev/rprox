@@ -1,5 +1,5 @@
 [package]
-name = "noamm-proxy"
+name = "rprox"
 version = "0.1.0"
 edition = "2021"
 
