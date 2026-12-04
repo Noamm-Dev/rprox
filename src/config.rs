@@ -24,7 +24,6 @@ pub static ICON: LazyLock<String> = LazyLock::new(|| {
 pub struct ProxyConfig {
     pub server: String,
     pub desc: String,
-    pub online_players: i32,
     pub max_players: i32,
     pub whitelist: HashSet<String>,
 }

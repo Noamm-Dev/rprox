@@ -3,6 +3,7 @@ mod packet_utils;
 
 use std::io::{Error, ErrorKind, Result};
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
@@ -24,6 +25,25 @@ static RESOLVER: LazyLock<TokioResolver> = LazyLock::new(|| {
         .and_then(|builder| builder.build())
         .unwrap_or_else(|e| panic!("Failed to create DNS resolver: {e}"))
 });
+
+static ONLINE_PLAYERS: AtomicI32 = AtomicI32::new(0);
+
+struct PlayerSlot;
+
+impl PlayerSlot {
+    fn acquire() -> Option<Self> {
+        ONLINE_PLAYERS
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |online| (online < CONFIG.max_players).then_some(online + 1))
+            .ok()
+            .map(|_| PlayerSlot)
+    }
+}
+
+impl Drop for PlayerSlot {
+    fn drop(&mut self) {
+        ONLINE_PLAYERS.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 
 #[tokio::main]
 async fn main() {
@@ -59,7 +79,7 @@ async fn handle_client(mut client: TcpStream) -> Result<()> {
         let (version, latency) = tokio::join!(get_server_version(&rewritten), get_latency(&CONFIG.server));
         let json = json!({
             "version": version,
-            "players": { "max": CONFIG.max_players, "online": CONFIG.online_players },
+            "players": { "max": CONFIG.max_players, "online": ONLINE_PLAYERS.load(Ordering::SeqCst) },
             "description": {
                 "text": format!("{}\nServer: {} | Ping: {}ms", CONFIG.desc, CONFIG.server, latency)
             },
@@ -90,6 +110,11 @@ async fn handle_client(mut client: TcpStream) -> Result<()> {
         client.write_all(&packet_utils::create_disconnect_packet("§cYou are not whitelisted!")).await?;
         return Ok(());
     }
+
+    let Some(_slot) = PlayerSlot::acquire() else {
+        client.write_all(&packet_utils::create_disconnect_packet("§cThe proxy is full!")).await?;
+        return Ok(());
+    };
 
     target.write_all(&login_start).await?;
 
