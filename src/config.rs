@@ -6,8 +6,8 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use serde::Deserialize;
 
-const PROXY_FILE: &str = "/apps/files/proxy.json";
-const MOTD_ICON: &str = "/apps/files/server.png";
+const PROXY_FILE: &str = "files/proxy.json";
+const MOTD_ICON: &str = "files/server.png";
 
 pub static CONFIG: LazyLock<ProxyConfig> = LazyLock::new(|| {
     let raw = fs::read_to_string(PROXY_FILE).unwrap_or_else(|e| panic!("Failed to read {PROXY_FILE}: {e}"));
@@ -23,8 +23,6 @@ pub static ICON: LazyLock<String> = LazyLock::new(|| {
 #[serde(rename_all = "camelCase")]
 pub struct ProxyConfig {
     pub server: String,
-    pub version: String,
-    pub protocol: i32,
     pub desc: String,
     pub online_players: i32,
     pub max_players: i32,

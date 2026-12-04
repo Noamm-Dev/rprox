@@ -3,12 +3,14 @@
 Rust rewrite of the Kotlin/Ktor NoammProxy Minecraft proxy. Listens on `25565`,
 answers server-list pings with a custom MOTD
 
-Reads `/apps/files/proxy.json` and `/apps/files/server.png`
+Reads `files/proxy.json` and `files/server.png` from the working directory
 
-## Build
+## Run with Docker
+
+from the folder that holds `files/`:
 
 ```bash
-cargo build --release --target x86_64-unknown-linux-musl
+docker run -d --name noamm-proxy --restart unless-stopped --network host -v "${PWD}/files:/files" ghcr.io/noamm-dev/noamm-proxy:latest
 ```
 
 ## Config
@@ -20,28 +22,14 @@ A missing file or broken JSON crashes it on boot with the file name in the error
 
 ```json
 {
-  "server": "mc.hypixel.net",
-  "version": "26.1.2",
-  "protocol": 775,
-  "desc": "§bNoamm's Proxy. 26.1.2",
-  "maxPlayers": 67,
-  "onlinePlayers": 69,
-  "whitelist": ["Noamm", "NoammALT"]
+  "server": "mc.hypixel.net", // server ip to connect. (follows its _minecraft._tcp SRV record like the client, else port 25565; version and protocol on serverlist are taken from it)
+  "desc": "§bNoamm's Proxy. 26.1.2", // description in the motd of the proxy on serverlist
+  "maxPlayers": 67, // max players to show in the serverlist
+  "onlinePlayers": 69, // online players count to show in the serverlist
+  "whitelist": ["Noamm", "NoammALT"] // list of minecraft igns that are allowed to use the proxy
 }
 ```
-
 All keys are required.
 
-- `server` - where logins are forwarded. Also written into the handshake as the
-  hostname, and used for the ping shown in the MOTD.
-- `version` / `protocol` - server list only. The connection itself passes
-  through whatever the client sends.
-- `desc` - first MOTD line, `§` codes work. The second line is always
-  `Server: <server> | Ping: <ms>ms`.
-- `maxPlayers` / `onlinePlayers` - shown in the server list, can be anything.
-- `whitelist` - usernames allowed to log in, case-sensitive. Only the name the
-  client sends is checked; the target server still does the real auth.
-
 ### `server.png`
-
 Server list icon, sent as-is. Use a 64x64 PNG.
