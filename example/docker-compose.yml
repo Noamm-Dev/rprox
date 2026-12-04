@@ -1,0 +1,7 @@
+services:
+  proxy:
+    image: 'ghcr.io/noamm-dev/rprox:latest'
+    restart: unless-stopped
+    network_mode: 'host'
+    volumes:
+      - ./files:/files

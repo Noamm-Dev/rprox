@@ -1,0 +1,6 @@
+{
+  "server": "my.server.com",
+  "desc": "§bMy Proxy.",
+  "maxPlayers": 2,
+  "whitelist": ["YourName", "YourFriend"]
+}
